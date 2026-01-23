@@ -16,7 +16,7 @@ export function useCanvasEvents({ fabricRef, toolRef, historyRef }: UseCanvasEve
         if (!canvas) return;
 
         let isDrawing = false;
-        let rect: fabric.Rect | null = null;
+        let rect: fabric.Object | null = null;
         let startX = 0;
         let startY = 0;
 
@@ -55,17 +55,37 @@ export function useCanvasEvents({ fabricRef, toolRef, historyRef }: UseCanvasEve
                 startX = p.x;
                 startY = p.y;
 
-                rect = new fabric.Rect({
+                const activeShape = useEditorStore.getState().activeShape;
+                const commonProps = {
                     left: startX,
                     top: startY,
-                    width: 1,
-                    height: 1,
                     fill: "rgba(59,130,246,0.2)",
                     stroke: "#2563eb",
                     strokeWidth: 2,
                     selectable: false,
                     evented: false,
-                });
+                };
+
+                if (activeShape === 'circle') {
+                    // @ts-ignore
+                    rect = new fabric.Circle({
+                        ...commonProps,
+                        radius: 1,
+                    });
+                } else if (activeShape === 'triangle') {
+                    // @ts-ignore
+                    rect = new fabric.Triangle({
+                        ...commonProps,
+                        width: 1,
+                        height: 1,
+                    });
+                } else {
+                    rect = new fabric.Rect({
+                        ...commonProps,
+                        width: 1,
+                        height: 1,
+                    });
+                }
 
                 canvas.add(rect);
             }
@@ -92,12 +112,19 @@ export function useCanvasEvents({ fabricRef, toolRef, historyRef }: UseCanvasEve
 
             const p = canvas.getScenePoint(opt.e);
 
+            const w = Math.abs(p.x - startX);
+            const h = Math.abs(p.y - startY);
+
             rect.set({
                 left: Math.min(startX, p.x),
                 top: Math.min(startY, p.y),
-                width: Math.abs(p.x - startX),
-                height: Math.abs(p.y - startY),
             });
+
+            if (rect instanceof fabric.Circle) {
+                rect.set({ radius: Math.max(w, h) / 2 });
+            } else {
+                rect.set({ width: w, height: h });
+            }
 
             rect.setCoords();
             canvas.requestRenderAll();

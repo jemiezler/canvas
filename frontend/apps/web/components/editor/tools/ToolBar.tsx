@@ -1,8 +1,16 @@
 "use client";
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu";
 import { Button } from "@workspace/ui/components/button";
 import {
   ChevronDown,
+  Circle as CircleIcon,
+  Triangle as TriangleIcon,
   Download,
   Hand,
   Image,
@@ -12,11 +20,6 @@ import {
 } from "lucide-react";
 import { useEditorStore } from "@/stores/editor.store";
 import "./toolbar.css";
-
-/**
- * Editor tool types
- */
-type EditorTool = "select" | "shape" | "text" | "image" | "hand";
 
 type ToolBarProps = {
   onAddText?: () => void;
@@ -32,13 +35,16 @@ export default function ToolBar({
   onExport,
 }: ToolBarProps) {
   const activeTool = useEditorStore((s) => s.activeTool);
+  const activeShape = useEditorStore((s) => s.activeShape);
   const setTool = useEditorStore((s) => s.setTool);
+  const setShape = useEditorStore((s) => s.setShape);
+
 
   const isActive = (tool: EditorTool) =>
     activeTool === tool ? "bg-slate-100" : "";
 
   return (
-    <div className="flex items-center h-12 px-2 bg-white rounded-2xl shadow-sm border border-slate-200">
+    <div className="flex items-center h-12 px-2 bg-white rounded-2xl shadow-sm border border-slate-200 relative">
       {/* LEFT TOOL GROUP */}
       <div className="flex items-center gap-1">
         {/* Select Tool */}
@@ -53,24 +59,40 @@ export default function ToolBar({
           )}`}
         >
           <MousePointer2 className="h-4 w-4 text-slate-700" />
-          <ChevronDown className="h-3 w-3 text-slate-500 ml-1 opacity-0 group-hover:opacity-100 transition-opacity absolute -right-1" />
         </Button>
 
         {/* Shape Tool */}
-        <Button
-          onClick={() => {
-            setTool("shape");
-            onAddShape?.();
-          }}
-          variant="ghost"
-          size="icon"
-          className={`hover:bg-slate-100 flex items-center gap-1 px-2 w-auto ${isActive(
-            "shape"
-          )}`}
-        >
-          <Square className="h-4 w-4 text-slate-700" />
-          <ChevronDown className="h-3 w-3 text-slate-400" />
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`hover:bg-slate-100 flex items-center gap-1 px-2 w-auto ${isActive(
+                "shape"
+              )}`}
+              onClick={() => {
+                setTool("shape");
+                onAddShape?.();
+              }}
+            >
+              {activeShape === 'circle' ? <CircleIcon className="h-4 w-4 text-slate-700" /> :
+                activeShape === 'triangle' ? <TriangleIcon className="h-4 w-4 text-slate-700" /> :
+                  <Square className="h-4 w-4 text-slate-700" />}
+              <ChevronDown className="h-3 w-3 text-slate-400" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="center" sideOffset={10}>
+            <DropdownMenuItem onClick={() => setShape("rect")}>
+              <Square className="h-4 w-4 mr-2" /> Rectangle
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setShape("circle")}>
+              <CircleIcon className="h-4 w-4 mr-2" /> Circle
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setShape("triangle")}>
+              <TriangleIcon className="h-4 w-4 mr-2" /> Triangle
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         {/* Text Tool */}
         <Button
@@ -85,9 +107,10 @@ export default function ToolBar({
           <Type className="h-4 w-4 text-slate-700" />
         </Button>
 
-        {/* Image Tool */}
+        {/* Image Tool (Trigger Modal) */}
         <Button
           onClick={() => {
+            // Logic for modal would go here or parent
             setTool("image");
             onAddImage?.();
           }}
@@ -98,7 +121,6 @@ export default function ToolBar({
           )}`}
         >
           <Image className="h-4 w-4 text-slate-700" />
-          <ChevronDown className="h-3 w-3 text-slate-400" />
         </Button>
       </div>
 
