@@ -34,7 +34,7 @@ export interface CanvaDesign {
 
 export interface CanvaContent {
   id: string
-  type: 'text' | 'shape' | 'image' | 'chart' | 'icon'
+  type: 'text' | 'shape' | 'image' | 'chart' | 'icon' | 'group'
   x: number
   y: number
   width: number
@@ -46,7 +46,7 @@ export interface CanvaContent {
 
 export interface CanvaElement {
   id: string
-  type: 'text' | 'image' | 'shape' | 'group'
+  type: 'text' | 'image' | 'shape' | 'group' | 'chart' | 'icon'
   position: {
     x: number
     y: number
