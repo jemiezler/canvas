@@ -17,3 +17,7 @@ type Logger struct {
 	Level  string
 	Format string
 }
+
+type Database struct {
+	Uri string
+}

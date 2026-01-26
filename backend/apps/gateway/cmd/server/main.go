@@ -1,7 +1,8 @@
 package main
 
 import (
-	"gateway/internal/config"
+	"gateway/internal/apps/config"
+	"gateway/internal/apps/database"
 	cfg "packages/config"
 
 	"github.com/gofiber/fiber/v3"
@@ -14,6 +15,7 @@ func main() {
 			Level:  config.New().Logger.Level,
 			Format: config.New().Logger.Format,
 		}, "gateway")
+	database.New(&config.New().Database)
 
 	app.Listen(":" + config.New().Server.Port)
 }

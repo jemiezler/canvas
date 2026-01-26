@@ -6,9 +6,10 @@ import (
 )
 
 type Config struct {
-	Server types.Server
-	Secret types.Secret
-	Logger types.Logger
+	Server   types.Server
+	Secret   types.Secret
+	Logger   types.Logger
+	Database types.Database
 }
 
 func New() *Config {
@@ -26,6 +27,9 @@ func New() *Config {
 		Logger: types.Logger{
 			Level:  utils.GetEnv("LOG_LEVEL").AsString(),
 			Format: utils.GetEnv("LOG_FORMAT").AsString(),
+		},
+		Database: types.Database{
+			Uri: utils.GetEnv("POSTGRES_URI").AsString(),
 		},
 	}
 }
